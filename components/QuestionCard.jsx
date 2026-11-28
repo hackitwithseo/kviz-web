@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { checkTextAnswer } from '@/lib/questions';
 import styles from './QuestionCard.module.css';
 
-const LETTERS = ['A', 'B', 'C', 'D'];
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 export default function QuestionCard({ question, number, total, progress, modeLabel, correct, answer, onAnswer, onNext }) {
   const [typed, setTyped] = useState('');
