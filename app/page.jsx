@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_MODES, poolFor } from '@/lib/questions';
 import { getVisitorId, track } from '@/lib/tracking';
+import QuestionCard from '@/components/QuestionCard';
 
 const COUNT_OPTIONS = [
   { value: 10, label: '10 otázek' },
@@ -10,8 +11,6 @@ const COUNT_OPTIONS = [
   { value: 30, label: '30 otázek' },
   { value: 'all', label: 'Všechny' },
 ];
-
-const LETTERS = ['A', 'B', 'C', 'D'];
 
 function shuffle(items) {
   const arr = [...items];
@@ -36,7 +35,7 @@ export default function QuizPage() {
   const [nickname, setNickname] = useState('');
   const [questions, setQuestions] = useState([]);
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState(null);
+  const [answer, setAnswer] = useState(null);
   const [correct, setCorrect] = useState(0);
   const [sessionId, setSessionId] = useState(null);
   const [durationMs, setDurationMs] = useState(0);
@@ -77,7 +76,7 @@ export default function QuizPage() {
     setQuestions(chosen);
     setSessionId(sid);
     setIndex(0);
-    setPicked(null);
+    setAnswer(null);
     setCorrect(0);
     correctRef.current = 0;
     setStars(0);
@@ -101,13 +100,12 @@ export default function QuizPage() {
     });
   }, [count, mode, nickname, pool]);
 
-  const pickAnswer = useCallback(
-    (optionIndex) => {
-      if (picked !== null || !questions[index]) return;
+  const submitAnswer = useCallback(
+    (result) => {
+      if (answer || !questions[index]) return;
       const question = questions[index];
-      const isCorrect = optionIndex === question.answer;
-      setPicked(optionIndex);
-      if (isCorrect) {
+      setAnswer(result);
+      if (result.correct) {
         correctRef.current += 1;
         setCorrect(correctRef.current);
       }
@@ -117,17 +115,18 @@ export default function QuizPage() {
         visitorId: getVisitorId(),
         questionId: question.id,
         questionText: question.text,
-        chosen: question.options[optionIndex],
-        correctChoice: question.options[question.answer],
-        isCorrect,
+        chosen: result.chosen,
+        correctChoice:
+          question.type === 'text' ? question.accepted[0] : question.options[question.answer],
+        isCorrect: result.correct,
         timeMs: Date.now() - questionAt.current,
       });
     },
-    [index, picked, questions, sessionId],
+    [answer, index, questions, sessionId],
   );
 
   const goNext = useCallback(() => {
-    if (picked === null) return;
+    if (!answer) return;
     if (index + 1 >= questions.length) {
       const total = Date.now() - startedAt.current;
       setDurationMs(total);
@@ -143,28 +142,30 @@ export default function QuizPage() {
       return;
     }
     setIndex((value) => value + 1);
-    setPicked(null);
+    setAnswer(null);
     questionAt.current = Date.now();
-  }, [index, picked, questions.length, sessionId]);
+  }, [answer, index, questions.length, sessionId]);
 
   useEffect(() => {
     if (stage !== 'quiz') return undefined;
     function onKeyDown(event) {
-      if (['1', '2', '3', '4'].includes(event.key)) pickAnswer(Number(event.key) - 1);
-      if (event.key === 'Enter' || event.key === ' ') {
-        if (picked !== null) {
-          event.preventDefault();
-          goNext();
-        }
+      const question = questions[index];
+      if (!question || answer) return;
+      if (question.type === 'choice' && ['1', '2', '3', '4'].includes(event.key)) {
+        const optionIndex = Number(event.key) - 1;
+        submitAnswer({
+          index: optionIndex,
+          chosen: question.options[optionIndex],
+          correct: optionIndex === question.answer,
+        });
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stage, pickAnswer, goNext, picked]);
+  }, [stage, questions, index, answer, submitAnswer]);
 
   function sendRating(value) {
     setStars(value);
-    if (ratingSent) return;
   }
 
   function submitRating() {
@@ -182,14 +183,14 @@ export default function QuizPage() {
   function restart() {
     setStage('intro');
     setQuestions([]);
-    setPicked(null);
+    setAnswer(null);
     setIndex(0);
   }
 
   const question = questions[index];
   const total = questions.length;
   const percent = total ? Math.round((correct / total) * 100) : 0;
-  const progress = total ? ((index + (picked !== null ? 1 : 0)) / total) * 100 : 0;
+  const progress = total ? ((index + (answer ? 1 : 0)) / total) * 100 : 0;
 
   return (
     <main className="shell">
@@ -203,8 +204,8 @@ export default function QuizPage() {
             Jak dobře to <span>znáš?</span>
           </h1>
           <p className="lead">
-            Baroko, rokoko, klasicismus a empír – vyber si obtížnost a počet otázek, pak už jen
-            klikáš na odpovědi. Na konci uvidíš svoje skóre a můžeš kvíz ohodnotit.
+            Baroko, rokoko, klasicismus a empír. Část otázek je na výběr z možností, část musíš
+            napsat sám – a po každé odpovědi uvidíš odůvodnění.
           </p>
 
           <label className="field">
@@ -274,53 +275,18 @@ export default function QuizPage() {
       )}
 
       {stage === 'quiz' && question && (
-        <section className="card quiz-card">
-          <div className="quiz-top">
-            <span className="badge">
-              Otázka {index + 1} / {total}
-            </span>
-            <span className="badge badge-soft">
-              {ALL_MODES.find((item) => item.id === mode)?.label}
-            </span>
-          </div>
-          <div className="progress">
-            <div className="progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-
-          <h2 className="question">{question.text}</h2>
-
-          <div className="answers">
-            {question.options.map((option, optionIndex) => {
-              let state = '';
-              if (picked !== null) {
-                if (optionIndex === question.answer) state = 'is-correct';
-                else if (optionIndex === picked) state = 'is-wrong';
-                else state = 'is-dim';
-              }
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  className={`answer ${state}`}
-                  onClick={() => pickAnswer(optionIndex)}
-                  disabled={picked !== null}
-                >
-                  <span className="letter">{LETTERS[optionIndex]}</span>
-                  <span>{option}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="quiz-bottom">
-            <span className="score">
-              Skóre: <strong>{correct}</strong> / {index + (picked !== null ? 1 : 0)}
-            </span>
-            <button type="button" className="primary small" onClick={goNext} disabled={picked === null}>
-              {index + 1 === total ? 'Dokončit' : 'Další otázka →'}
-            </button>
-          </div>
-        </section>
+        <QuestionCard
+          key={question.id}
+          question={question}
+          number={index + 1}
+          total={total}
+          progress={progress}
+          modeLabel={ALL_MODES.find((item) => item.id === mode)?.label}
+          correct={correct}
+          answer={answer}
+          onAnswer={submitAnswer}
+          onNext={goNext}
+        />
       )}
 
       {stage === 'result' && (
