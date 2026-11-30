@@ -1,4 +1,5 @@
 import './globals.css';
+import './mobile.css';
 
 export const metadata = {
   title: 'Kvíz – kultura 17. a 18. století',
