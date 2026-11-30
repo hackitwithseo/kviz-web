@@ -1,6 +1,7 @@
 'use client';
 
-import { ALL_MODES, ANSWER_FORMATS } from '@/lib/questions';
+import { ANSWER_FORMATS, modeLabel } from '@/lib/questions';
+import PastScores from './PastScores';
 
 function formatDuration(ms) {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -23,13 +24,25 @@ export default function QuizResult({
   sendRating,
   submitRating,
   restart,
+  onFix,
+  wrongCount,
 }) {
+  const headline =
+    percent >= 80 ? 'Skvělá práce!' : percent >= 50 ? 'Solidní výsledek!' : 'Ještě to potrénuj';
+
   return (
     <section className="card result-card">
       <span className="pill">Hotovo</span>
-      <h1>
-        {percent >= 80 ? 'Skvělá práce!' : percent >= 50 ? 'Solidní výsledek!' : 'Ještě to potrénuj'}
-      </h1>
+      <h1>{headline}</h1>
+
+      <div className="result-badges">
+        <span className="result-chip">
+          <strong>{correct}</strong> z {total} správně
+        </span>
+        <span className="result-chip">{modeLabel(mode)}</span>
+        <span className="result-chip">{ANSWER_FORMATS.find((item) => item.id === format)?.label}</span>
+        <span className="result-chip">{formatDuration(durationMs)}</span>
+      </div>
 
       <div className="result-score">
         <div className="score-circle" style={{ '--p': `${percent}%` }}>
@@ -44,7 +57,7 @@ export default function QuizResult({
           </li>
           <li>
             <span>Obtížnost</span>
-            <strong>{ALL_MODES.find((item) => item.id === mode)?.label}</strong>
+            <strong>{modeLabel(mode)}</strong>
           </li>
           <li>
             <span>Formát</span>
@@ -56,6 +69,24 @@ export default function QuizResult({
           </li>
         </ul>
       </div>
+
+      {wrongCount > 0 && (
+        <div className="fix-box">
+          <h3>{wrongCount === 1 ? 'Zbyla ti 1 chyba' : `Zbyly ti ${wrongCount} chyby`}</h3>
+          <p>Projdi si jen otázky, které jsi pokazil, a zkus je opravit.</p>
+          <button type="button" className="primary small" onClick={onFix}>
+            Opravit chyby →
+          </button>
+        </div>
+      )}
+
+      <div className="result-actions">
+        <button type="button" className="ghost" onClick={restart}>
+          Hrát znovu
+        </button>
+      </div>
+
+      <PastScores />
 
       <div className="rating">
         <h2>Jak se ti kvíz líbil?</h2>
@@ -89,10 +120,6 @@ export default function QuizResult({
           </>
         )}
       </div>
-
-      <button type="button" className="ghost" onClick={restart}>
-        Hrát znovu
-      </button>
     </section>
   );
 }
