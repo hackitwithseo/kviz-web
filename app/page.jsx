@@ -1,20 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_MODES, poolFor } from '@/lib/questions';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { QUESTIONS, modeLabel, poolFor } from '@/lib/questions';
+import { addScore } from '@/lib/history';
+import { shuffle } from '@/lib/quiz-utils';
 import { getVisitorId, track } from '@/lib/tracking';
+import { useQuizKeys } from '@/lib/use-quiz-keys';
+import { useVisitTracking } from '@/lib/use-visit-tracking';
 import QuestionCard from '@/components/QuestionCard';
 import QuizIntro from '@/components/QuizIntro';
 import QuizResult from '@/components/QuizResult';
-
-function shuffle(items) {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
 
 export default function QuizPage() {
   const [stage, setStage] = useState('intro');
@@ -31,66 +26,70 @@ export default function QuizPage() {
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
   const [ratingSent, setRatingSent] = useState(false);
+  const [fixMode, setFixMode] = useState(false);
+  const [wrongCount, setWrongCount] = useState(0);
 
   const startedAt = useRef(0);
   const questionAt = useRef(0);
   const correctRef = useRef(0);
   const wrongRef = useRef([]);
-  const visitSent = useRef(false);
 
   const pool = useMemo(() => poolFor(mode, format), [mode, format]);
   const available = pool.length;
 
-  useEffect(() => {
-    if (visitSent.current) return;
-    visitSent.current = true;
-    const savedName = window.localStorage.getItem('kviz_name') || '';
-    if (savedName) setNickname(savedName);
-    if (window.sessionStorage.getItem('kviz_visit_sent')) return;
-    window.sessionStorage.setItem('kviz_visit_sent', '1');
-    track({
-      type: 'visit',
-      path: window.location.pathname,
-      referrer: document.referrer || null,
-      name: savedName || null,
-    });
-  }, []);
+  useVisitTracking(setNickname);
+
+  const beginQuiz = useCallback(
+    (list, opts = {}) => {
+      const isFix = Boolean(opts.fix);
+      const sid =
+        typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s-${Date.now()}`;
+      const name = nickname.trim();
+
+      setQuestions(list);
+      setFixMode(isFix);
+      setSessionId(sid);
+      setIndex(0);
+      setAnswer(null);
+      setCorrect(0);
+      correctRef.current = 0;
+      wrongRef.current = [];
+      setWrongCount(0);
+      setStars(0);
+      setComment('');
+      setRatingSent(false);
+      setDurationMs(0);
+      startedAt.current = Date.now();
+      questionAt.current = Date.now();
+      setStage('quiz');
+
+      if (name) window.localStorage.setItem('kviz_name', name);
+      else window.localStorage.removeItem('kviz_name');
+
+      track({
+        type: 'start',
+        sessionId: sid,
+        visitorId: getVisitorId(),
+        mode: isFix ? 'fix' : mode,
+        format,
+        questionCount: list.length,
+        name: name || null,
+      });
+    },
+    [format, mode, nickname],
+  );
 
   const startQuiz = useCallback(() => {
     const size = count === 'all' ? pool.length : Math.min(Number(count), pool.length);
-    const chosen = shuffle(pool).slice(0, size);
-    const sid =
-      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s-${Date.now()}`;
-    const name = nickname.trim();
+    beginQuiz(shuffle(pool).slice(0, size));
+  }, [beginQuiz, count, pool]);
 
-    setQuestions(chosen);
-    setSessionId(sid);
-    setIndex(0);
-    setAnswer(null);
-    setCorrect(0);
-    correctRef.current = 0;
-    wrongRef.current = [];
-    setStars(0);
-    setComment('');
-    setRatingSent(false);
-    setDurationMs(0);
-    startedAt.current = Date.now();
-    questionAt.current = Date.now();
-    setStage('quiz');
-
-    if (name) window.localStorage.setItem('kviz_name', name);
-    else window.localStorage.removeItem('kviz_name');
-
-    track({
-      type: 'start',
-      sessionId: sid,
-      visitorId: getVisitorId(),
-      mode,
-      format,
-      questionCount: chosen.length,
-      name: name || null,
-    });
-  }, [count, mode, format, nickname, pool]);
+  const startFix = useCallback(() => {
+    const ids = [...new Set(wrongRef.current.map((item) => item.questionId))];
+    const list = ids.map((id) => QUESTIONS.find((question) => question.id === id)).filter(Boolean);
+    if (!list.length) return;
+    beginQuiz(shuffle(list), { fix: true });
+  }, [beginQuiz]);
 
   const submitAnswer = useCallback(
     (result) => {
@@ -130,13 +129,25 @@ export default function QuizPage() {
     if (!answer) return;
     if (index + 1 >= questions.length) {
       const total = Date.now() - startedAt.current;
+      const answered = questions.length;
+      const right = correctRef.current;
       setDurationMs(total);
+      setWrongCount(wrongRef.current.length);
+      addScore({
+        at: Date.now(),
+        percent: answered ? Math.round((right / answered) * 100) : 0,
+        correct: right,
+        total: answered,
+        mode: fixMode ? 'fix' : mode,
+        format,
+        durationMs: total,
+      });
       track({
         type: 'finish',
         sessionId,
         visitorId: getVisitorId(),
-        answered: questions.length,
-        correct: correctRef.current,
+        answered,
+        correct: right,
         durationMs: total,
         wrong: wrongRef.current.slice(0, 60),
       });
@@ -146,25 +157,22 @@ export default function QuizPage() {
     setIndex((value) => value + 1);
     setAnswer(null);
     questionAt.current = Date.now();
-  }, [answer, index, questions.length, sessionId]);
+  }, [answer, fixMode, format, index, mode, questions.length, sessionId]);
 
-  useEffect(() => {
-    if (stage !== 'quiz') return undefined;
-    function onKeyDown(event) {
+  const onPick = useCallback(
+    (optionIndex) => {
       const question = questions[index];
-      if (!question || answer) return;
-      if (question.type === 'choice' && ['1', '2', '3', '4', '5'].includes(event.key)) {
-        const optionIndex = Number(event.key) - 1;
-        submitAnswer({
-          index: optionIndex,
-          chosen: question.options[optionIndex],
-          correct: optionIndex === question.answer,
-        });
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stage, questions, index, answer, submitAnswer]);
+      if (!question) return;
+      submitAnswer({
+        index: optionIndex,
+        chosen: question.options[optionIndex],
+        correct: optionIndex === question.answer,
+      });
+    },
+    [index, questions, submitAnswer],
+  );
+
+  useQuizKeys({ active: stage === 'quiz', question: questions[index], answer, onPick });
 
   function sendRating(value) {
     setStars(value);
@@ -187,18 +195,17 @@ export default function QuizPage() {
     setQuestions([]);
     setAnswer(null);
     setIndex(0);
+    setFixMode(false);
   }
 
   const question = questions[index];
   const total = questions.length;
   const percent = total ? Math.round((correct / total) * 100) : 0;
   const progress = total ? ((index + (answer ? 1 : 0)) / total) * 100 : 0;
+  const sessionMode = fixMode ? 'fix' : mode;
 
   return (
     <main className="shell">
-      <div className="glow glow-a" />
-      <div className="glow glow-b" />
-
       {stage === 'intro' && (
         <QuizIntro
           nickname={nickname}
@@ -216,12 +223,12 @@ export default function QuizPage() {
 
       {stage === 'quiz' && question && (
         <QuestionCard
-          key={question.id}
+          key={`${question.id}-${sessionId}`}
           question={question}
           number={index + 1}
           total={total}
           progress={progress}
-          modeLabel={ALL_MODES.find((item) => item.id === mode)?.label}
+          modeLabel={modeLabel(mode)}
           correct={correct}
           answer={answer}
           onAnswer={submitAnswer}
@@ -234,7 +241,7 @@ export default function QuizPage() {
           percent={percent}
           correct={correct}
           total={total}
-          mode={mode}
+          mode={sessionMode}
           format={format}
           durationMs={durationMs}
           stars={stars}
@@ -244,6 +251,8 @@ export default function QuizPage() {
           sendRating={sendRating}
           submitRating={submitRating}
           restart={restart}
+          onFix={startFix}
+          wrongCount={wrongCount}
         />
       )}
 
