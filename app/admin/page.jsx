@@ -157,7 +157,7 @@ export default function AdminPage() {
 
   const totals = data?.totals || {};
   const visitors = data?.visitors || [];
-  const sessions = data?.sessions || [];;
+  const sessions = data?.sessions || [];
   const ratings = data?.ratings || [];
   const people = groupVisitors(visitors);
 
