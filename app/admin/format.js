@@ -20,5 +20,6 @@ export function formatDuration(ms) {
 }
 
 export function modeLabel(mode) {
+  if (mode === 'fix') return 'Oprava chyb';
   return mode === 'easy' ? 'Jednodušší' : mode === 'hard' ? 'Těžší' : 'Mix';
 }
