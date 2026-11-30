@@ -2,7 +2,7 @@
 
 import styles from '@/app/admin/admin.module.css';
 
-export default function VisitorsTable({ visitors, formatDate, onDelete, busyId }) {
+export default function VisitorsTable({ people, formatDate, onDelete, busyId }) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -21,44 +21,50 @@ export default function VisitorsTable({ visitors, formatDate, onDelete, busyId }
           </tr>
         </thead>
         <tbody>
-          {visitors.length === 0 && (
+          {people.length === 0 && (
             <tr>
               <td colSpan={10} className={`${styles.empty} ${styles.wideCell}`}>
                 Zatím žádná data.
               </td>
             </tr>
           )}
-          {visitors.map((visitor) => (
-            <tr key={visitor.visitorId}>
+          {people.map((person) => (
+            <tr key={person.ids.join('|')}>
               <td data-label="Jméno" className={styles.mainCell}>
-                <strong>{visitor.name || 'Anonym'}</strong>
+                <strong>{person.name || 'Anonym'}</strong>
                 <br />
-                <small className="mono">{visitor.visitorId.slice(0, 8)}</small>
+                {person.merged ? (
+                  <small className={styles.merged}>
+                    spojeno podle jména · {person.ids.length}× zařízení
+                  </small>
+                ) : (
+                  <small className="mono">{person.visitorId.slice(0, 8)}</small>
+                )}
               </td>
-              <td data-label="Návštěvy">{visitor.visits}</td>
-              <td data-label="Kvízy">{visitor.sessions}</td>
-              <td data-label="Otázky">{visitor.answers}</td>
-              <td data-label="Úspěšnost">{visitor.accuracy} %</td>
+              <td data-label="Návštěvy">{person.visits}</td>
+              <td data-label="Kvízy">{person.sessions}</td>
+              <td data-label="Otázky">{person.answers}</td>
+              <td data-label="Úspěšnost">{person.accuracy} %</td>
               <td data-label="Hodnocení">
-                {visitor.avgStars ? (
+                {person.avgStars ? (
                   <>
-                    {Number(visitor.avgStars).toFixed(1)} ★ <small>({visitor.ratings})</small>
+                    {Number(person.avgStars).toFixed(1)} ★ <small>({person.ratings})</small>
                   </>
                 ) : (
                   '—'
                 )}
               </td>
-              <td data-label="Poslední aktivita">{formatDate(visitor.lastSeen)}</td>
-              <td data-label="Zařízení">{visitor.device || '—'}</td>
-              <td data-label="Země">{visitor.country || '—'}</td>
+              <td data-label="Poslední aktivita">{formatDate(person.lastSeen)}</td>
+              <td data-label="Zařízení">{person.device || '—'}</td>
+              <td data-label="Země">{person.country || '—'}</td>
               <td data-label="Akce" className={styles.actionCell}>
                 <button
                   type="button"
                   className={styles.danger}
-                  disabled={busyId === visitor.visitorId}
-                  onClick={() => onDelete(visitor)}
+                  disabled={person.ids.includes(busyId)}
+                  onClick={() => onDelete(person)}
                 >
-                  {busyId === visitor.visitorId ? 'Mažu…' : 'Smazat'}
+                  {person.ids.includes(busyId) ? 'Mažu…' : 'Smazat'}
                 </button>
               </td>
             </tr>
