@@ -35,6 +35,7 @@ export default function QuizPage() {
   const startedAt = useRef(0);
   const questionAt = useRef(0);
   const correctRef = useRef(0);
+  const wrongRef = useRef([]);
   const visitSent = useRef(false);
 
   const pool = useMemo(() => poolFor(mode, format), [mode, format]);
@@ -68,6 +69,7 @@ export default function QuizPage() {
     setAnswer(null);
     setCorrect(0);
     correctRef.current = 0;
+    wrongRef.current = [];
     setStars(0);
     setComment('');
     setRatingSent(false);
@@ -99,6 +101,16 @@ export default function QuizPage() {
         correctRef.current += 1;
         setCorrect(correctRef.current);
       }
+      const correctChoice =
+        question.type === 'text' ? question.accepted[0] : question.options[question.answer];
+      if (!result.correct && wrongRef.current.length < 60) {
+        wrongRef.current.push({
+          questionId: question.id,
+          question: question.text,
+          chosen: result.chosen,
+          correct: correctChoice,
+        });
+      }
       track({
         type: 'answer',
         sessionId,
@@ -106,8 +118,7 @@ export default function QuizPage() {
         questionId: question.id,
         questionText: question.text,
         chosen: result.chosen,
-        correctChoice:
-          question.type === 'text' ? question.accepted[0] : question.options[question.answer],
+        correctChoice,
         isCorrect: result.correct,
         timeMs: Date.now() - questionAt.current,
       });
@@ -127,6 +138,7 @@ export default function QuizPage() {
         answered: questions.length,
         correct: correctRef.current,
         durationMs: total,
+        wrong: wrongRef.current.slice(0, 60),
       });
       setStage('result');
       return;
