@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { checkTextAnswer } from '@/lib/questions';
+import { explainImage } from '@/lib/explain-images';
 import styles from './QuestionCard.module.css';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -9,6 +10,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 export default function QuestionCard({ question, number, total, progress, modeLabel, correct, answer, onAnswer, onNext }) {
   const [typed, setTyped] = useState('');
   const done = Boolean(answer);
+  const image = explainImage(question);
 
   function submit(event) {
     event.preventDefault();
@@ -17,7 +19,7 @@ export default function QuestionCard({ question, number, total, progress, modeLa
   }
 
   return (
-    <section className="card quiz-card">
+    <section className={`card quiz-card ${done ? 'is-done' : ''}`}>
       <div className="quiz-top">
         <span className="badge">
           Otázka {number} / {total}
@@ -80,12 +82,27 @@ export default function QuestionCard({ question, number, total, progress, modeLa
 
       {done && (
         <div className={`${styles.verdict} ${answer.correct ? styles.ok : styles.bad}`}>
-          {answer.correct
-            ? 'Správně!'
-            : question.type === 'text'
-              ? `Špatně – napsal jsi „${answer.chosen}“`
-              : 'Špatně'}
-          <p className={styles.explain}>{question.explanation}</p>
+          <div className={styles.verdictRow}>
+            <img
+              className={styles.thumb}
+              src={image.src}
+              alt={image.alt}
+              width={88}
+              height={88}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className={styles.verdictBody}>
+              <span className={styles.verdictTitle}>
+                {answer.correct
+                  ? 'Správně!'
+                  : question.type === 'text'
+                    ? `Špatně – napsal jsi „${answer.chosen}“`
+                    : 'Špatně'}
+              </span>
+              <p className={styles.explain}>{question.explanation}</p>
+            </div>
+          </div>
         </div>
       )}
 
