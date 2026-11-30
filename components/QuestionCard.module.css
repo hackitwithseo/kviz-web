@@ -13,12 +13,11 @@
 }
 
 .verdict {
-  margin-top: 18px;
-  padding: 14px 16px;
+  margin-top: 14px;
+  padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid;
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 14px;
 }
 
 .ok {
@@ -33,11 +32,37 @@
   color: #ffb3ba;
 }
 
+.verdictRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.thumb {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #101528;
+}
+
+.verdictBody {
+  min-width: 0;
+}
+
+.verdictTitle {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .explain {
-  margin: 8px 0 0;
-  font-size: 14px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #d7deef;
 }
 
@@ -48,5 +73,26 @@
 
   .textForm button {
     width: 100%;
+  }
+
+  .verdict {
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+
+  .verdictRow {
+    gap: 10px;
+  }
+
+  .thumb {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+  }
+
+  .explain {
+    font-size: 13px;
+    line-height: 1.45;
   }
 }
