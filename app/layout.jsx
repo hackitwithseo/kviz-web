@@ -1,5 +1,7 @@
 import './globals.css';
+import './wallpaper.css';
 import './mobile.css';
+import LiveWallpaper from '@/components/LiveWallpaper';
 
 export const metadata = {
   title: 'Kvíz – kultura 17. a 18. století',
@@ -14,7 +16,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="cs">
-      <body>{children}</body>
+      <body>
+        <LiveWallpaper />
+        {children}
+      </body>
     </html>
   );
 }
