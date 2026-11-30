@@ -72,6 +72,14 @@ export async function POST(request) {
           answered: Number(body.answered) || 0,
           correct: Number(body.correct) || 0,
           duration_ms: Number(body.durationMs) || 0,
+          wrong_answers: Array.isArray(body.wrong)
+            ? body.wrong.slice(0, 60).map((item) => ({
+                questionId: Number(item?.questionId) || null,
+                question: clip(item?.question, 400),
+                chosen: clip(item?.chosen, 200),
+                correct: clip(item?.correct, 200),
+              }))
+            : null,
         });
         break;
       case 'rating':
