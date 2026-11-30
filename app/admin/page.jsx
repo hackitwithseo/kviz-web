@@ -7,6 +7,7 @@ import VisitorsTable from '@/components/admin/VisitorsTable';
 import SessionsTable from '@/components/admin/SessionsTable';
 import AdminStats from '@/components/admin/AdminStats';
 import RatingsPanel from '@/components/admin/RatingsPanel';
+import { groupVisitors } from '@/components/admin/group-people';
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(null);
@@ -77,28 +78,32 @@ export default function AdminPage() {
     setData(null);
   }
 
-  async function removeVisitor(visitor) {
-    const label = visitor.name || visitor.visitorId.slice(0, 8);
+  async function removeVisitor(person) {
+    const ids = person.ids && person.ids.length ? person.ids : [person.visitorId];
+    const label = person.name || ids[0].slice(0, 8);
     const ok = window.confirm(
-      `Smazat návštěvníka „${label}“ a všechna jeho data (návštěvy, kvízy, odpovědi, hodnocení)?`,
+      `Smazat „${label}“ a všechna jeho data (návštěvy, kvízy, odpovědi, hodnocení)?` +
+        (ids.length > 1 ? ` Jde o ${ids.length} zařízení se stejným jménem.` : ''),
     );
     if (!ok) return;
-    setBusyId(visitor.visitorId);
+    setBusyId(ids[0]);
     setError('');
     try {
-      const res = await fetch('/api/admin/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ visitorId: visitor.visitorId }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.ok === false) {
-        setError('Návštěvníka se nepodařilo smazat.');
-        return;
+      for (const id of ids) {
+        const res = await fetch('/api/admin/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visitorId: id }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.ok === false) {
+          setError('Některá data se nepodařilo smazat.');
+          break;
+        }
       }
       await load();
     } catch {
-      setError('Návštěvníka se nepodařilo smazat.');
+      setError('Některá data se nepodařilo smazat.');
     } finally {
       setBusyId(null);
     }
@@ -152,8 +157,9 @@ export default function AdminPage() {
 
   const totals = data?.totals || {};
   const visitors = data?.visitors || [];
-  const sessions = data?.sessions || [];
+  const sessions = data?.sessions || [];;
   const ratings = data?.ratings || [];
+  const people = groupVisitors(visitors);
 
   return (
     <main className="shell wide">
@@ -178,9 +184,14 @@ export default function AdminPage() {
       <AdminStats totals={totals} />
 
       <section className="panel">
-        <h2>Návštěvníci ({visitors.length})</h2>
+        <h2>
+          Lidé ({people.length})
+          <small className="hint" style={{ marginLeft: 8 }}>
+            stejné jméno = jeden člověk ({visitors.length} zařízení)
+          </small>
+        </h2>
         <VisitorsTable
-          visitors={visitors}
+          people={people}
           formatDate={formatDate}
           onDelete={removeVisitor}
           busyId={busyId}
