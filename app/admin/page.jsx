@@ -1,27 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-
-function formatDate(value) {
-  if (!value) return '—';
-  try {
-    return new Date(value).toLocaleString('cs-CZ', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return String(value);
-  }
-}
-
-function formatDuration(ms) {
-  const seconds = Math.round((Number(ms) || 0) / 1000);
-  if (!seconds) return '—';
-  return seconds >= 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${seconds} s`;
-}
+import { formatDate, formatDuration } from './format';
+import styles from './admin.module.css';
+import VisitorsTable from '@/components/admin/VisitorsTable';
+import SessionsTable from '@/components/admin/SessionsTable';
+import AdminStats from '@/components/admin/AdminStats';
+import RatingsPanel from '@/components/admin/RatingsPanel';
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(null);
@@ -30,6 +15,7 @@ export default function AdminPage() {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [busyId, setBusyId] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -91,6 +77,33 @@ export default function AdminPage() {
     setData(null);
   }
 
+  async function removeVisitor(visitor) {
+    const label = visitor.name || visitor.visitorId.slice(0, 8);
+    const ok = window.confirm(
+      `Smazat návštěvníka „${label}“ a všechna jeho data (návštěvy, kvízy, odpovědi, hodnocení)?`,
+    );
+    if (!ok) return;
+    setBusyId(visitor.visitorId);
+    setError('');
+    try {
+      const res = await fetch('/api/admin/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: visitor.visitorId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.ok === false) {
+        setError('Návštěvníka se nepodařilo smazat.');
+        return;
+      }
+      await load();
+    } catch {
+      setError('Návštěvníka se nepodařilo smazat.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   if (authed === null) {
     return (
       <main className="shell">
@@ -144,13 +157,13 @@ export default function AdminPage() {
 
   return (
     <main className="shell wide">
-      <header className="admin-head">
+      <header className={styles.topline}>
         <div>
           <span className="pill">Admin panel</span>
           <h1>Přehled návštěvnosti</h1>
           <p className="hint">Aktualizace každých 30 sekund · {formatDate(data?.generatedAt)}</p>
         </div>
-        <div className="admin-actions">
+        <div className={styles.actions}>
           <button type="button" className="ghost small" onClick={load}>
             Obnovit
           </button>
@@ -162,156 +175,25 @@ export default function AdminPage() {
 
       {error && <p className="error">{error}</p>}
 
-      <section className="kpi-grid">
-        <article className="kpi">
-          <span>Návštěvy celkem</span>
-          <strong>{totals.visits ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Unikátní lidé</span>
-          <strong>{totals.uniqueVisitors ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Návštěvy dnes</span>
-          <strong>{totals.visitsToday ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Spuštěné kvízy</span>
-          <strong>{totals.sessions ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Dokončené kvízy</span>
-          <strong>{totals.finishes ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Odpovězené otázky</span>
-          <strong>{totals.answers ?? 0}</strong>
-        </article>
-        <article className="kpi">
-          <span>Úspěšnost</span>
-          <strong>{totals.accuracy ?? 0} %</strong>
-        </article>
-        <article className="kpi">
-          <span>Průměrné hodnocení</span>
-          <strong>
-            {Number(totals.avgStars ?? 0).toFixed(2)} <small>/ 5</small>
-          </strong>
-        </article>
-      </section>
+      <AdminStats totals={totals} />
 
       <section className="panel">
         <h2>Návštěvníci ({visitors.length})</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Jméno</th>
-                <th>Návštěvy</th>
-                <th>Kvízy</th>
-                <th>Otázky</th>
-                <th>Úspěšnost</th>
-                <th>Hodnocení</th>
-                <th>Poslední aktivita</th>
-                <th>Zařízení</th>
-                <th>Země</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visitors.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="empty">
-                    Zatím žádná data.
-                  </td>
-                </tr>
-              )}
-              {visitors.map((visitor) => (
-                <tr key={visitor.visitorId}>
-                  <td>
-                    <strong>{visitor.name || 'Anonym'}</strong>
-                    <br />
-                    <small className="mono">{visitor.visitorId.slice(0, 8)}</small>
-                  </td>
-                  <td>{visitor.visits}</td>
-                  <td>{visitor.sessions}</td>
-                  <td>{visitor.answers}</td>
-                  <td>{visitor.accuracy} %</td>
-                  <td>
-                    {visitor.avgStars ? (
-                      <>
-                        {Number(visitor.avgStars).toFixed(1)} ★ <small>({visitor.ratings})</small>
-                      </>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td>{formatDate(visitor.lastSeen)}</td>
-                  <td>{visitor.device || '—'}</td>
-                  <td>{visitor.country || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <VisitorsTable
+          visitors={visitors}
+          formatDate={formatDate}
+          onDelete={removeVisitor}
+          busyId={busyId}
+        />
       </section>
 
       <div className="two-col">
         <section className="panel">
           <h2>Poslední kvízy</h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kdo</th>
-                  <th>Režim</th>
-                  <th>Body</th>
-                  <th>Čas</th>
-                  <th>Stav</th>
-                  <th>Kdy</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="empty">
-                      Zatím žádný kvíz.
-                    </td>
-                  </tr>
-                )}
-                {sessions.map((session) => (
-                  <tr key={session.id}>
-                    <td>{session.name || 'Anonym'}</td>
-                    <td>{session.mode === 'easy' ? 'Jednodušší' : session.mode === 'hard' ? 'Těžší' : 'Mix'}</td>
-                    <td>
-                      {session.correct} / {session.questionCount}
-                    </td>
-                    <td>{formatDuration(session.durationMs)}</td>
-                    <td>
-                      <span className={session.finished ? 'tag tag-ok' : 'tag'}>{session.finished ? 'dokončeno' : 'nedokončeno'}</span>
-                    </td>
-                    <td>{formatDate(session.startedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SessionsTable sessions={sessions} formatDate={formatDate} formatDuration={formatDuration} />
         </section>
 
-        <section className="panel">
-          <h2>Hodnocení a zpětná vazba</h2>
-          <ul className="feedback">
-            {ratings.length === 0 && <li className="empty">Zatím žádné hodnocení.</li>}
-            {ratings.map((rating) => (
-              <li key={rating.id}>
-                <div className="feedback-head">
-                  <strong>{rating.name || 'Anonym'}</strong>
-                  <span className="stars-static">{'★'.repeat(rating.stars)}{'☆'.repeat(5 - rating.stars)}</span>
-                </div>
-                {rating.comment && <p>{rating.comment}</p>}
-                <small className="mono">{formatDate(rating.createdAt)}</small>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <RatingsPanel ratings={ratings} formatDate={formatDate} />
       </div>
     </main>
   );
