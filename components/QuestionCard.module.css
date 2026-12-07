@@ -1,7 +1,6 @@
 .textForm {
   display: flex;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: 8px;
 }
 
 .textForm input {
@@ -13,39 +12,41 @@
 }
 
 .verdict {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid;
-  font-size: 14px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
 }
 
-.ok {
-  border-color: rgba(87, 227, 155, 0.45);
-  background: rgba(87, 227, 155, 0.1);
-  color: #9ff0c4;
+.verdict.ok {
+  border-left: 3px solid var(--ok);
 }
 
-.bad {
-  border-color: rgba(255, 125, 138, 0.45);
-  background: rgba(255, 125, 138, 0.1);
-  color: #ffb3ba;
+.verdict.bad {
+  border-left: 3px solid var(--danger);
 }
 
 .verdictRow {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
 }
 
-.thumb {
-  flex: 0 0 74px;
-  width: 74px;
-  height: 74px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #101528;
+.plate {
+  flex: 0 0 76px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
 }
 
 .verdictBody {
@@ -53,17 +54,31 @@
 }
 
 .verdictTitle {
-  display: block;
-  font-weight: 600;
-  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ok .verdictTitle svg {
+  color: var(--ok);
+}
+
+.bad .verdictTitle svg {
+  color: var(--danger);
+}
+
+.verdictTitle svg {
+  flex: 0 0 auto;
 }
 
 .explain {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 13.5px;
-  font-weight: 400;
   line-height: 1.5;
-  color: #d7deef;
+  color: var(--ink-2);
 }
 
 @media (max-width: 620px) {
@@ -76,23 +91,18 @@
   }
 
   .verdict {
-    margin-top: 10px;
-    padding: 10px 12px;
+    padding: 12px;
   }
 
   .verdictRow {
-    gap: 10px;
+    gap: 12px;
   }
 
-  .thumb {
+  .plate {
     flex: 0 0 56px;
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
   }
 
   .explain {
     font-size: 13px;
-    line-height: 1.45;
   }
 }
