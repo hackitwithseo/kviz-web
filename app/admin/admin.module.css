@@ -6,47 +6,102 @@
   flex-wrap: wrap;
 }
 
+.topline h1 {
+  margin: 8px 0 6px;
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
+.loginSheet {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(29, 27, 22, 0.05), 0 18px 48px rgba(29, 27, 22, 0.07);
+}
+
+.loginSheet h1 {
+  font-size: 40px;
+  margin: 8px 0 10px;
+}
+
+.loginSheet .lead {
+  margin-bottom: 22px;
+}
+
+.loginSheet .field {
+  margin-bottom: 14px;
+}
+
+.loginSheet .primary {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.loginBack {
+  margin: 16px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
 .tableWrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  margin-top: 12px;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .table th {
   text-align: left;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--muted);
-  font-weight: 600;
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(124, 148, 255, 0.14);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
 .table td {
   padding: 10px;
-  border-bottom: 1px solid rgba(124, 148, 255, 0.08);
+  border-bottom: 1px solid var(--line-soft);
   vertical-align: top;
 }
 
 .table tbody tr:hover td {
-  background: rgba(124, 148, 255, 0.05);
+  background: rgba(240, 232, 216, 0.55);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .mainCell {
   white-space: nowrap;
+}
+
+.mainCell strong {
+  font-weight: 500;
 }
 
 .actionCell {
@@ -56,7 +111,7 @@
 .empty {
   text-align: center;
   color: var(--muted);
-  padding: 22px 10px;
+  padding: 24px 10px;
 }
 
 .muted {
@@ -64,26 +119,27 @@
 }
 
 .merged {
+  font-family: var(--mono);
   font-size: 11px;
-  color: #ffd166;
+  color: var(--accent);
 }
 
 .danger {
-  border: 1px solid rgba(255, 125, 138, 0.4);
-  background: rgba(255, 125, 138, 0.1);
-  color: #ffb3ba;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
   font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
-  padding: 7px 12px;
-  border-radius: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
 .danger:hover:not(:disabled) {
-  background: rgba(255, 125, 138, 0.2);
-  border-color: rgba(255, 125, 138, 0.7);
+  border-color: rgba(163, 58, 44, 0.5);
+  background: rgba(163, 58, 44, 0.06);
+  color: var(--danger);
 }
 
 .danger:disabled {
@@ -96,28 +152,31 @@
 }
 
 .wrongToggle {
-  border: 1px solid rgba(124, 148, 255, 0.28);
-  background: rgba(9, 13, 26, 0.7);
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
   font-family: inherit;
   font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 10px;
+  padding: 5px 9px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 150ms var(--ease);
 }
 
 .wrongToggle:hover {
-  border-color: var(--accent-2);
-  color: var(--accent-2);
+  background: var(--raised);
 }
 
 .wrongList {
   margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
+  gap: 6px;
+  min-width: 240px;
 }
 
 .wrongItem {
@@ -125,9 +184,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(9, 13, 26, 0.75);
-  border: 1px solid rgba(255, 125, 138, 0.18);
+  border-left: 2px solid rgba(163, 58, 44, 0.4);
+  background: var(--raised);
+  border-radius: 0 6px 6px 0;
   font-size: 12px;
   line-height: 1.45;
   white-space: normal;
@@ -135,8 +194,8 @@
 
 .wrongItem strong {
   font-size: 12.5px;
-  font-weight: 600;
-  color: #d7deef;
+  font-weight: 500;
+  color: var(--ink);
   margin-bottom: 2px;
 }
 
@@ -147,11 +206,13 @@
 }
 
 .badText {
-  color: #ffb3ba;
+  color: var(--danger);
+  font-weight: 500;
 }
 
 .okText {
   color: var(--ok);
+  font-weight: 500;
 }
 
 @media (max-width: 820px) {
@@ -172,11 +233,10 @@
   }
 
   .table tbody tr {
-    background: rgba(9, 13, 26, 0.6);
-    border: 1px solid rgba(124, 148, 255, 0.14);
-    border-radius: 14px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
   }
 
   .table tbody tr:hover td {
@@ -185,27 +245,20 @@
 
   .table td {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    padding: 6px 0;
-    border-bottom: 1px dashed rgba(124, 148, 255, 0.1);
+    padding: 5px 0;
+    border-bottom: 0;
     text-align: right;
     font-size: 13px;
-  }
-
-  .table td:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
   }
 
   .table td::before {
     content: attr(data-label);
     flex: 0 0 auto;
     color: var(--muted);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    font-size: 12px;
     text-align: left;
   }
 
@@ -214,8 +267,8 @@
     text-align: left;
     font-size: 15px;
     padding: 0 0 8px;
-    border-bottom: 1px solid rgba(124, 148, 255, 0.14);
-    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 6px;
   }
 
   .table td.mainCell::before {
@@ -225,6 +278,7 @@
   .table td.actionCell {
     flex-wrap: wrap;
     align-items: flex-start;
+    padding-top: 8px;
   }
 
   .table td.wideCell {
@@ -244,9 +298,14 @@
 
   .wrongToggle {
     width: 100%;
+    justify-content: space-between;
   }
 
   .wrongList {
     min-width: 0;
+  }
+
+  .loginSheet {
+    padding: 24px 20px;
   }
 }
