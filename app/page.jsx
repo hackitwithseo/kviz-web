@@ -205,7 +205,7 @@ export default function QuizPage() {
   const sessionMode = fixMode ? 'fix' : mode;
 
   return (
-    <main className="shell">
+    <main className={`shell ${stage === 'intro' ? '' : 'is-focus'}`}>
       {stage === 'intro' && (
         <QuizIntro
           nickname={nickname}
