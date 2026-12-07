@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { readHistory } from '@/lib/history';
 import { ANSWER_FORMATS, modeLabel } from '@/lib/questions';
+import { Chevron } from './Icons';
 
 function formatDate(value) {
   try {
@@ -29,28 +30,26 @@ export default function PastScores() {
     <>
       <button
         type="button"
-        className="ghost small scores-toggle"
+        className="ghost scores-toggle"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
       >
-        {open ? 'Skrýt minulá skóre' : 'Moje minulá skóre'}
+        Moje minulá skóre
+        <Chevron open={open} />
       </button>
 
       {open && (
         <div className="scores-panel">
           {items.length === 0 ? (
-            <p className="scores-empty">Zatím tu žádné skóre není – tohle je tvůj první kvíz.</p>
+            <p className="scores-empty">Zatím žádné skóre. Tohle je tvůj první kvíz.</p>
           ) : (
             <ul className="scores-list">
               {items.map((item, index) => (
                 <li key={`${item.at}-${index}`}>
-                  <span>
-                    <span className="scores-value">{item.percent} %</span>
-                    <br />
-                    <span className="scores-sub">
-                      {item.correct} / {item.total} · {modeLabel(item.mode)} ·{' '}
-                      {ANSWER_FORMATS.find((f) => f.id === item.format)?.label || 'Mix'}
-                    </span>
+                  <span className="scores-value">{item.percent} %</span>
+                  <span className="scores-sub">
+                    {item.correct} z {item.total} · {modeLabel(item.mode)} ·{' '}
+                    {ANSWER_FORMATS.find((f) => f.id === item.format)?.label || 'Mix'}
                   </span>
                   <span className="scores-when">{formatDate(item.at)}</span>
                 </li>
