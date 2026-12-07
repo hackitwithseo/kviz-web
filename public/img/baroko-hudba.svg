@@ -1,60 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
-  <defs>
-    <linearGradient id="bhSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#152744" />
-      <stop offset="1" stop-color="#080d1a" />
-    </linearGradient>
-    <linearGradient id="bhGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f7dcab" />
-      <stop offset="1" stop-color="#c99a3c" />
-    </linearGradient>
-    <radialGradient id="bhGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.55" />
-      <stop offset="1" stop-color="#ffd98a" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-  <rect width="200" height="200" fill="url(#bhSky)" />
-  <circle cx="100" cy="78" r="66" fill="url(#bhGlow)" />
-  <g stroke="#5c7fa8" stroke-width="2" opacity="0.8">
-    <line x1="22" y1="62" x2="178" y2="62" />
-    <line x1="22" y1="72" x2="178" y2="72" />
-    <line x1="22" y1="82" x2="178" y2="82" />
-    <line x1="22" y1="92" x2="178" y2="92" />
-    <line x1="22" y1="102" x2="178" y2="102" />
+  <rect width="200" height="200" fill="#f7f1e3" />
+  <g fill="none" stroke="#2b2620" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 108c-13 0-24-9-24-22 0-8 5-14 9-18-6-6-9-12-9-19 0-14 11-24 24-24s24 10 24 24c0 7-3 13-9 19 4 4 9 10 9 18 0 13-11 22-24 22z" />
+    <path d="M100 25v83" />
+    <path d="M88 84q6 8 0 18-5 9 2 15M112 84q-6 8 0 18 5 9-2 15" />
+    <path d="M90 40h20M92 50h16" opacity=".5" />
+    <path d="M92 106h16" />
+    <path d="M100 14c-5 0-8 4-8 8s3 8 8 8 8-4 8-8-3-8-8-8z" />
+    <path d="M50 156q30-6 62-6t38-2" opacity=".35" />
+    <path d="M100 118v52" opacity=".45" />
+    <path d="M78 160h44" />
   </g>
-  <g fill="url(#bhGold)">
-    <ellipse cx="66" cy="76" rx="9" ry="6.5" transform="rotate(-18 66 76)" />
-    <rect x="73" y="40" width="3.4" height="36" rx="1.6" />
-    <path d="M73 40c7 3 11 8 11 14-4-6-8-8-11-8z" />
-    <ellipse cx="128" cy="88" rx="9" ry="6.5" transform="rotate(-18 128 88)" />
-    <rect x="135" y="52" width="3.4" height="36" rx="1.6" />
-    <path d="M135 52c7 3 11 8 11 14-4-6-8-8-11-8z" />
-  </g>
-  <g>
-    <path d="M38 148l16-22 8 6-10 26z" fill="#2f5b84" />
-    <rect x="30" y="130" width="86" height="52" rx="6" fill="#20425f" />
-    <rect x="30" y="130" width="86" height="52" rx="6" fill="none" stroke="#4d86b0" stroke-width="2" />
-    <g fill="#e8eef8">
-      <rect x="38" y="146" width="70" height="9" rx="2" />
-    </g>
-    <g fill="#0d1626">
-      <rect x="45" y="146" width="5" height="9" />
-      <rect x="57" y="146" width="5" height="9" />
-      <rect x="69" y="146" width="5" height="9" />
-      <rect x="81" y="146" width="5" height="9" />
-      <rect x="93" y="146" width="5" height="9" />
-    </g>
-    <g fill="#e8eef8">
-      <rect x="38" y="160" width="70" height="9" rx="2" />
-    </g>
-    <g fill="#0d1626">
-      <rect x="51" y="160" width="5" height="9" />
-      <rect x="63" y="160" width="5" height="9" />
-      <rect x="75" y="160" width="5" height="9" />
-      <rect x="87" y="160" width="5" height="9" />
-      <rect x="99" y="160" width="5" height="9" />
-    </g>
-    <rect x="124" y="176" width="52" height="6" rx="3" fill="#1a3350" />
-    <rect x="134" y="168" width="34" height="8" rx="4" fill="#2a5378" />
+  <g stroke="#9a3b2c" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M30 178L150 34" />
+    <path d="M30 178l4-10M150 34l-10 2" />
   </g>
 </svg>
