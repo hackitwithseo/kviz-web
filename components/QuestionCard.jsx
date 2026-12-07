@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { checkTextAnswer } from '@/lib/questions';
 import { explainImage } from '@/lib/explain-images';
+import { Check, Cross } from './Icons';
 import styles from './QuestionCard.module.css';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -18,13 +19,22 @@ export default function QuestionCard({ question, number, total, progress, modeLa
     onAnswer({ index: null, chosen: typed.trim(), correct: checkTextAnswer(question, typed) });
   }
 
+  const verdictText = answer?.correct
+    ? 'Správně'
+    : question.type === 'text'
+      ? `Špatně – napsal jsi „${answer?.chosen}“`
+      : 'Špatně';
+
   return (
-    <section className={`card quiz-card ${done ? 'is-done' : ''}`}>
+    <section className="quiz-card">
       <div className="quiz-top">
-        <span className="badge">
-          Otázka {number} / {total}
-        </span>
-        <span className="badge badge-soft">{modeLabel}</span>
+        <div className="quiz-index">
+          <span className="tick">{String(number).padStart(2, '0')}</span>
+          <span className="quiz-meta">
+            Otázka {number} z {total}
+          </span>
+        </div>
+        <span className="quiz-mode">{modeLabel}</span>
       </div>
       <div className="progress">
         <div className="progress-fill" style={{ width: `${progress}%` }} />
@@ -38,7 +48,7 @@ export default function QuestionCard({ question, number, total, progress, modeLa
             type="text"
             value={done ? answer.chosen : typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder="Napiš odpověď…"
+            placeholder="Napiš odpověď"
             disabled={done}
             autoFocus
             aria-label="Odpověď"
@@ -83,22 +93,13 @@ export default function QuestionCard({ question, number, total, progress, modeLa
       {done && (
         <div className={`${styles.verdict} ${answer.correct ? styles.ok : styles.bad}`}>
           <div className={styles.verdictRow}>
-            <img
-              className={styles.thumb}
-              src={image.src}
-              alt={image.alt}
-              width={88}
-              height={88}
-              loading="lazy"
-              decoding="async"
-            />
+            <figure className={styles.plate}>
+              <img src={image.src} alt={image.alt} width={200} height={200} loading="lazy" decoding="async" />
+            </figure>
             <div className={styles.verdictBody}>
               <span className={styles.verdictTitle}>
-                {answer.correct
-                  ? 'Správně!'
-                  : question.type === 'text'
-                    ? `Špatně – napsal jsi „${answer.chosen}“`
-                    : 'Špatně'}
+                {answer.correct ? <Check /> : <Cross />}
+                {verdictText}
               </span>
               <p className={styles.explain}>{question.explanation}</p>
             </div>
@@ -108,10 +109,10 @@ export default function QuestionCard({ question, number, total, progress, modeLa
 
       <div className="quiz-bottom">
         <span className="score">
-          Skóre: <strong>{correct}</strong> / {number}
+          Správně <strong>{correct}</strong> z {number}
         </span>
         <button type="button" className="primary small" onClick={onNext} disabled={!done}>
-          {number === total ? 'Dokončit' : 'Další otázka →'}
+          {number === total ? 'Dokončit' : 'Další'}
         </button>
       </div>
     </section>
