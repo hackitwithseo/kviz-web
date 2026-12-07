@@ -1,54 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
-  <defs>
-    <linearGradient id="baSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#16294a" />
-      <stop offset="1" stop-color="#080d1a" />
-    </linearGradient>
-    <linearGradient id="baGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f6d9a0" />
-      <stop offset="1" stop-color="#c99a3c" />
-    </linearGradient>
-    <linearGradient id="baStone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3d709b" />
-      <stop offset="1" stop-color="#22456a" />
-    </linearGradient>
-  </defs>
-  <rect width="200" height="200" fill="url(#baSky)" />
-  <circle cx="100" cy="86" r="62" fill="#2a5d88" opacity="0.28" />
-  <g stroke="url(#baGold)" stroke-width="3" stroke-linecap="round">
-    <line x1="100" y1="24" x2="100" y2="36" />
+  <rect width="200" height="200" fill="#f7f1e3" />
+  <g fill="none" stroke="#2b2620" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 62q22-34 44 0" />
+    <path d="M86 60q14-24 28 0" opacity=".55" />
+    <path d="M100 26v8M95 30h10" />
+    <path d="M58 78q42-40 84 0" opacity=".45" />
+    <path d="M58 78v92M142 78v92" />
+    <path d="M58 78q-10 6-8 20M142 78q10 6 8 20" />
+    <path d="M88 170v-46q12-22 24 0v46" />
+    <path d="M94 170v-44q6-16 12 0v44" opacity=".5" />
+    <path d="M70 96v74M78 96v74M122 96v74M130 96v74" />
+    <path d="M66 102h16M66 112h16M118 102h16M118 112h16" opacity=".45" />
+    <path d="M20 104h38v66H20zM142 104h38v66h-38z" />
+    <path d="M20 96l38-8M142 96l38-8" />
+    <path d="M34 120h12v16H34zM154 120h12v16h-12z" opacity=".7" />
+    <path d="M34 146h12v16H34zM154 146h12v16h-12z" opacity=".7" />
+    <path d="M14 170h172M10 177h180M6 184h188" />
+    <path d="M44 112l-6 8M156 112l6 8" opacity=".4" />
   </g>
-  <circle cx="100" cy="21" r="4.5" fill="url(#baGold)" />
-  <path d="M100 36c24 0 40 18 40 40H60c0-22 16-40 40-40z" fill="url(#baStone)" />
-  <path d="M100 36c24 0 40 18 40 40h-8c0-19-14-34-32-34s-32 15-32 34h-8c0-22 16-40 40-40z" fill="#4d86b0" opacity="0.55" />
-  <rect x="86" y="76" width="28" height="12" rx="3" fill="#2b5478" />
-  <rect x="72" y="88" width="56" height="18" rx="3" fill="#31618a" />
-  <g fill="#4d86b0">
-    <rect x="78" y="90" width="4" height="14" rx="1.5" />
-    <rect x="89" y="90" width="4" height="14" rx="1.5" />
-    <rect x="100" y="90" width="4" height="14" rx="1.5" />
-    <rect x="111" y="90" width="4" height="14" rx="1.5" />
-    <rect x="120" y="90" width="4" height="14" rx="1.5" />
-  </g>
-  <path d="M52 106h96l10 18H42z" fill="#2a5378" />
-  <path d="M52 106h96l4 7H48z" fill="url(#baGold)" opacity="0.5" />
-  <g fill="#22456a">
-    <rect x="46" y="124" width="108" height="48" rx="4" />
-    <rect x="34" y="118" width="14" height="54" rx="3" />
-    <rect x="152" y="118" width="14" height="54" rx="3" />
-  </g>
-  <path d="M36 118l10-12 10 12z" fill="url(#baGold)" opacity="0.85" />
-  <path d="M144 118l10-12 10 12z" fill="url(#baGold)" opacity="0.85" />
-  <g fill="#4d86b0">
-    <rect x="58" y="134" width="12" height="38" rx="2" />
-    <rect x="78" y="134" width="12" height="38" rx="2" />
-    <rect x="110" y="134" width="12" height="38" rx="2" />
-    <rect x="130" y="134" width="12" height="38" rx="2" />
-  </g>
-  <path d="M90 172v-26c0-5 4-9 10-9s10 4 10 9v26z" fill="#0d1626" />
-  <path d="M90 172h20" stroke="url(#baGold)" stroke-width="2" />
-  <rect x="0" y="172" width="200" height="28" fill="#0a1120" />
-  <g stroke="#16304d" stroke-width="2">
-    <line x1="10" y1="178" x2="190" y2="178" />
+  <g stroke="#9a3b2c" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M100 82v6M97 85h6" />
   </g>
 </svg>
