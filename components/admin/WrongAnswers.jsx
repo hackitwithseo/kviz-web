@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import styles from '@/app/admin/admin.module.css';
+import { Chevron } from '@/components/Icons';
 
 export default function WrongAnswers({ session }) {
   const [open, setOpen] = useState(false);
@@ -30,14 +31,13 @@ export default function WrongAnswers({ session }) {
   return (
     <div className={styles.wrong}>
       <button type="button" className={styles.wrongToggle} onClick={toggle} aria-expanded={open}>
-        {count === 0 ? 'bez chyb' : `${count} chyb`} <span aria-hidden>{open ? '▲' : '▼'}</span>
+        {count === 0 ? 'Bez chyb' : `${count} chyb`}
+        <Chevron open={open} />
       </button>
       {open && (
         <div className={styles.wrongList}>
           {loading && <p className={styles.wrongEmpty}>Načítám…</p>}
-          {!loading && items && items.length === 0 && (
-            <p className={styles.wrongEmpty}>Žádné špatné odpovědi 🎉</p>
-          )}
+          {!loading && items && items.length === 0 && <p className={styles.wrongEmpty}>Žádné chyby.</p>}
           {items &&
             items.map((item, index) => (
               <div key={`${item.questionId}-${index}`} className={styles.wrongItem}>
