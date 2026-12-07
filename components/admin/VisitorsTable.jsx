@@ -35,7 +35,7 @@ export default function VisitorsTable({ people, formatDate, onDelete, busyId }) 
                 <br />
                 {person.merged ? (
                   <small className={styles.merged}>
-                    spojeno podle jména · {person.ids.length}× zařízení
+                    {person.ids.length}× zařízení, spojeno podle jména
                   </small>
                 ) : (
                   <small className="mono">{person.visitorId.slice(0, 8)}</small>
@@ -48,7 +48,8 @@ export default function VisitorsTable({ people, formatDate, onDelete, busyId }) 
               <td data-label="Hodnocení">
                 {person.avgStars ? (
                   <>
-                    {Number(person.avgStars).toFixed(1)} ★ <small>({person.ratings})</small>
+                    {Number(person.avgStars).toFixed(1)} / 5{' '}
+                    <small className={styles.muted}>({person.ratings})</small>
                   </>
                 ) : (
                   '—'
