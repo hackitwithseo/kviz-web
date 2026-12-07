@@ -111,22 +111,19 @@ export default function AdminPage() {
 
   if (authed === null) {
     return (
-      <main className="shell">
-        <div className="card narrow-card">
-          <p className="hint">Načítám…</p>
-        </div>
+      <main className="shell is-focus">
+        <p className="hint">Načítám…</p>
       </main>
     );
   }
 
   if (!authed) {
     return (
-      <main className="shell">
-        <div className="glow glow-a" />
-        <form className="card narrow-card" onSubmit={login}>
-          <span className="pill">Admin</span>
+      <main className="shell is-focus">
+        <form className={styles.loginSheet} onSubmit={login}>
+          <p className="eyebrow">Administrace</p>
           <h1>Přihlášení</h1>
-          <p className="lead">Přístup k přehledu návštěv, aktivity a hodnocení.</p>
+          <p className="lead">Přehled návštěv, aktivity a hodnocení kvízu.</p>
 
           <label className="field">
             <span>Jméno</span>
@@ -147,8 +144,8 @@ export default function AdminPage() {
           <button type="submit" className="primary" disabled={busy}>
             {busy ? 'Přihlašuji…' : 'Přihlásit se'}
           </button>
-          <p className="footnote">
-            <a href="/">← Zpět na kvíz</a>
+          <p className={styles.loginBack}>
+            <a href="/">Zpět na kvíz</a>
           </p>
         </form>
       </main>
@@ -165,9 +162,11 @@ export default function AdminPage() {
     <main className="shell wide">
       <header className={styles.topline}>
         <div>
-          <span className="pill">Admin panel</span>
-          <h1>Přehled návštěvnosti</h1>
-          <p className="hint">Aktualizace každých 30 sekund · {formatDate(data?.generatedAt)}</p>
+          <p className="eyebrow">Administrace</p>
+          <h1>Přehled</h1>
+          <p className={styles.meta}>
+            Aktualizace každých 30 s · {formatDate(data?.generatedAt)}
+          </p>
         </div>
         <div className={styles.actions}>
           <button type="button" className="ghost small" onClick={load}>
@@ -186,9 +185,9 @@ export default function AdminPage() {
       <section className="panel">
         <h2>
           Lidé ({people.length})
-          <small className="hint" style={{ marginLeft: 8 }}>
-            stejné jméno = jeden člověk ({visitors.length} zařízení)
-          </small>
+          <span className="panel-meta">
+            stejné jméno = jeden člověk · {visitors.length} zařízení
+          </span>
         </h2>
         <VisitorsTable
           people={people}
