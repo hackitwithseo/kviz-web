@@ -10,10 +10,7 @@ export default function RatingsPanel({ ratings, formatDate }) {
           <li key={rating.id}>
             <div className="feedback-head">
               <strong>{rating.name || 'Anonym'}</strong>
-              <span className="stars-static">
-                {'★'.repeat(rating.stars)}
-                {'☆'.repeat(5 - rating.stars)}
-              </span>
+              <span className="stars-static">{rating.stars} / 5</span>
             </div>
             {rating.comment && <p>{rating.comment}</p>}
             <small className="mono">{formatDate(rating.createdAt)}</small>
