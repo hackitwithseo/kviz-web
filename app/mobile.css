@@ -1,40 +1,24 @@
-/* Doladění pro mobily – načítá se po globals.css. */
+/* Doladění pro mobily – načítá se po ostatních stylech. */
 @media (max-width: 620px) {
   html {
     -webkit-text-size-adjust: 100%;
   }
 
-  body {
-    background-attachment: fixed;
-  }
-
   .shell {
-    padding: 18px 12px calc(20px + env(safe-area-inset-bottom));
+    padding: 20px 12px calc(16px + env(safe-area-inset-bottom));
     min-height: 100dvh;
     justify-content: flex-start;
-    gap: 14px;
-  }
-
-  .card {
-    padding: 18px 14px;
-    border-radius: 18px;
-  }
-
-  .pill {
-    font-size: 10px;
-    padding: 5px 10px;
-    letter-spacing: 0.1em;
+    gap: 16px;
   }
 
   h1 {
-    font-size: clamp(23px, 7vw, 27px);
-    margin: 10px 0 8px;
+    font-size: clamp(30px, 8.5vw, 38px);
+    margin: 8px 0 10px;
   }
 
   .lead {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
-    margin-bottom: 16px;
   }
 
   /* 16px zabrání automatickému zoomu na iOS. */
@@ -44,73 +28,39 @@
     padding: 12px 13px;
   }
 
-  .field {
-    margin-bottom: 14px;
+  .intro-card,
+  .result-card,
+  .quiz-card {
+    border-radius: 14px;
   }
 
-  .section {
-    margin-bottom: 16px;
+  .intro-main {
+    padding: 24px 18px 20px;
+  }
+
+  .intro-main .lead {
+    margin-bottom: 20px;
+  }
+
+  .intro-settings {
+    padding: 20px 18px 24px;
+    gap: 20px;
+  }
+
+  .intro-facts {
+    margin-top: 20px;
+  }
+
+  .intro-start {
+    padding-top: 20px;
   }
 
   .choice {
-    padding: 12px;
-    border-radius: 14px;
-  }
-
-  .choice:hover {
-    transform: none;
-  }
-
-  .choice strong {
-    font-size: 14px;
+    padding: 10px 30px 10px 12px;
   }
 
   .count {
-    padding: 11px 4px;
-  }
-
-  .primary {
-    padding: 14px 16px;
-  }
-
-  .quiz-card {
-    padding: 16px 14px 12px;
-  }
-
-  .quiz-top {
-    margin-bottom: 10px;
-  }
-
-  .progress {
-    margin-bottom: 14px;
-  }
-
-  .question {
-    font-size: 18px;
-    line-height: 1.35;
-    margin-bottom: 14px;
-  }
-
-  .answers {
-    gap: 8px;
-  }
-
-  .answer {
-    padding: 12px 12px;
-    gap: 11px;
-    font-size: 14.5px;
-    border-radius: 14px;
-  }
-
-  .answer:hover:not(:disabled) {
-    transform: none;
-  }
-
-  .letter {
-    flex: 0 0 26px;
-    height: 26px;
-    font-size: 12px;
-    border-radius: 8px;
+    min-height: 42px;
   }
 
   /* Tlačítko Další zůstává nalepené dole, aby se nemuselo scrollovat. */
@@ -118,59 +68,24 @@
     position: sticky;
     bottom: -2px;
     z-index: 5;
-    margin: 12px -14px -12px;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, rgba(15, 20, 36, 0) 0%, rgba(15, 20, 36, 0.94) 38%);
-    backdrop-filter: blur(6px);
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
+    margin: 16px -18px -16px;
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(251, 247, 236, 0) 0%, rgba(251, 247, 236, 0.97) 42%);
+    border-top: 1px solid var(--line-soft);
+    gap: 12px;
   }
 
   .quiz-bottom .primary {
-    width: auto;
     flex: 1 1 auto;
-    padding: 12px 14px;
-    font-size: 14px;
   }
 
-  .score {
-    flex: 0 0 auto;
-    font-size: 12.5px;
-    text-align: left;
+  .result-actions .primary,
+  .fix-box .ghost {
+    width: 100%;
   }
 
-  .result-score {
-    gap: 16px;
-    margin-top: 14px;
-  }
-
-  .score-circle {
-    width: 96px;
-    height: 96px;
-  }
-
-  .score-circle span {
-    font-size: 22px;
-  }
-
-  .result-list {
-    min-width: 0;
-    gap: 6px;
-  }
-
-  .result-list li {
-    padding: 9px 12px;
-    font-size: 13.5px;
-  }
-
-  .star {
-    font-size: 32px;
-    padding: 2px;
-  }
-
-  .feedback {
-    max-height: none;
+  .fix-box {
+    padding: 14px;
   }
 
   .page-footer {
@@ -180,16 +95,12 @@
 
 @media (max-height: 700px) and (max-width: 620px) {
   .question {
-    font-size: 17px;
-    margin-bottom: 11px;
+    font-size: 19px;
+    margin-bottom: 14px;
   }
 
   .answer {
-    padding: 10px 11px;
+    padding: 10px 12px;
     font-size: 14px;
-  }
-
-  .answers {
-    gap: 7px;
   }
 }
