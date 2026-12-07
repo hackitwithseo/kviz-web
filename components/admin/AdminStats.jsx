@@ -16,6 +16,10 @@ export default function AdminStats({ totals }) {
         <strong>{totals.visitsToday ?? 0}</strong>
       </article>
       <article className="kpi">
+        <span>Odpovězené otázky</span>
+        <strong>{totals.answers ?? 0}</strong>
+      </article>
+      <article className="kpi">
         <span>Spuštěné kvízy</span>
         <strong>{totals.sessions ?? 0}</strong>
       </article>
@@ -23,11 +27,7 @@ export default function AdminStats({ totals }) {
         <span>Dokončené kvízy</span>
         <strong>{totals.finishes ?? 0}</strong>
       </article>
-      <article className="kpi">
-        <span>Odpovězené otázky</span>
-        <strong>{totals.answers ?? 0}</strong>
-      </article>
-      <article className="kpi">
+      <article className="kpi is-key">
         <span>Úspěšnost</span>
         <strong>{totals.accuracy ?? 0} %</strong>
       </article>
