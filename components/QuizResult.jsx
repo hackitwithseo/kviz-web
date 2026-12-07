@@ -2,12 +2,19 @@
 
 import { ANSWER_FORMATS, modeLabel } from '@/lib/questions';
 import PastScores from './PastScores';
+import { Star } from './Icons';
 
 function formatDuration(ms) {
   const total = Math.max(0, Math.round(ms / 1000));
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
   return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
+}
+
+function mistakesLabel(count) {
+  if (count === 1) return '1 chyba k opravě';
+  if (count >= 2 && count <= 4) return `${count} chyby k opravě`;
+  return `${count} chyb k opravě`;
 }
 
 export default function QuizResult({
@@ -27,61 +34,43 @@ export default function QuizResult({
   onFix,
   wrongCount,
 }) {
-  const headline =
-    percent >= 80 ? 'Skvělá práce!' : percent >= 50 ? 'Solidní výsledek!' : 'Ještě to potrénuj';
+  const note = percent >= 80 ? 'Tohle máš v malíku' : percent >= 50 ? 'Dobrý základ' : 'Je co dohánět';
 
   return (
-    <section className="card result-card">
-      <span className="pill">Hotovo</span>
-      <h1>{headline}</h1>
-
-      <div className="result-badges">
-        <span className="result-chip">
-          <strong>{correct}</strong> z {total} správně
-        </span>
-        <span className="result-chip">{modeLabel(mode)}</span>
-        <span className="result-chip">{ANSWER_FORMATS.find((item) => item.id === format)?.label}</span>
-        <span className="result-chip">{formatDuration(durationMs)}</span>
+    <section className="result-card">
+      <div className="result-head">
+        <div>
+          <p className="eyebrow">Výsledek · {modeLabel(mode)}</p>
+          <h1 className="result-title">{note}</h1>
+        </div>
+        <div className="result-figure">
+          {percent}
+          <span>%</span>
+        </div>
       </div>
 
-      <div className="result-score">
-        <div className="score-circle" style={{ '--p': `${percent}%` }}>
-          <span>{percent}%</span>
-        </div>
-        <ul className="result-list">
-          <li>
-            <span>Správně</span>
-            <strong>
-              {correct} / {total}
-            </strong>
-          </li>
-          <li>
-            <span>Obtížnost</span>
-            <strong>{modeLabel(mode)}</strong>
-          </li>
-          <li>
-            <span>Formát</span>
-            <strong>{ANSWER_FORMATS.find((item) => item.id === format)?.label}</strong>
-          </li>
-          <li>
-            <span>Čas</span>
-            <strong>{formatDuration(durationMs)}</strong>
-          </li>
-        </ul>
+      <p className="result-meta">
+        {correct} z {total} správně · {ANSWER_FORMATS.find((item) => item.id === format)?.label} ·{' '}
+        {formatDuration(durationMs)}
+      </p>
+      <div className="result-bar">
+        <div className="result-barFill" style={{ width: `${percent}%` }} />
       </div>
 
       {wrongCount > 0 && (
         <div className="fix-box">
-          <h3>{wrongCount === 1 ? 'Zbyla ti 1 chyba' : `Zbyly ti ${wrongCount} chyby`}</h3>
-          <p>Projdi si jen otázky, které jsi pokazil, a zkus je opravit.</p>
-          <button type="button" className="primary small" onClick={onFix}>
-            Opravit chyby →
+          <div>
+            <h3>{mistakesLabel(wrongCount)}</h3>
+            <p>Projdi si jen otázky, které jsi pokazil.</p>
+          </div>
+          <button type="button" className="ghost" onClick={onFix}>
+            Opravit chyby
           </button>
         </div>
       )}
 
       <div className="result-actions">
-        <button type="button" className="ghost" onClick={restart}>
+        <button type="button" className="primary" onClick={restart}>
           Hrát znovu
         </button>
       </div>
@@ -89,9 +78,9 @@ export default function QuizResult({
       <PastScores />
 
       <div className="rating">
-        <h2>Jak se ti kvíz líbil?</h2>
+        <h2>Jak se ti kvíz líbil</h2>
         {ratingSent ? (
-          <p className="thanks">Díky za hodnocení! ⭐</p>
+          <p className="thanks">Hodnocení je uložené.</p>
         ) : (
           <>
             <div className="stars" role="group" aria-label="Hodnocení">
@@ -102,8 +91,9 @@ export default function QuizResult({
                   className={`star ${stars >= value ? 'is-on' : ''}`}
                   onClick={() => sendRating(value)}
                   aria-label={`${value} z 5`}
+                  aria-pressed={stars === value}
                 >
-                  ★
+                  <Star />
                 </button>
               ))}
             </div>
@@ -111,7 +101,7 @@ export default function QuizResult({
               value={comment}
               maxLength={400}
               onChange={(event) => setComment(event.target.value)}
-              placeholder="Co bys vylepšil? (nepovinné)"
+              placeholder="Co bys vylepšil (nepovinné)"
               rows={2}
             />
             <button type="button" className="primary small" onClick={submitRating} disabled={!stars}>
