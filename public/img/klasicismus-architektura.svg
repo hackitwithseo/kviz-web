@@ -1,44 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
-  <defs>
-    <linearGradient id="kaSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1b3350" />
-      <stop offset="1" stop-color="#0a1220" />
-    </linearGradient>
-    <linearGradient id="kaStone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#cfe0ee" />
-      <stop offset="1" stop-color="#8fb1cb" />
-    </linearGradient>
-    <linearGradient id="kaGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f7dcab" />
-      <stop offset="1" stop-color="#c99a3c" />
-    </linearGradient>
-  </defs>
-  <rect width="200" height="200" fill="url(#kaSky)" />
-  <circle cx="152" cy="46" r="22" fill="#e8dcc0" opacity="0.25" />
-  <g>
-    <path d="M32 74l68-30 68 30z" fill="url(#kaStone)" />
-    <path d="M40 74h120v8H40z" fill="#a9c6dd" />
-    <rect x="36" y="82" width="128" height="9" rx="2" fill="#d8e6f1" />
-    <rect x="44" y="91" width="112" height="7" fill="#7fa1bd" />
-    <g fill="url(#kaStone)">
-      <rect x="52" y="98" width="14" height="66" rx="3" />
-      <rect x="76" y="98" width="14" height="66" rx="3" />
-      <rect x="110" y="98" width="14" height="66" rx="3" />
-      <rect x="134" y="98" width="14" height="66" rx="3" />
-    </g>
-    <g fill="#6f92b0">
-      <rect x="52" y="98" width="4" height="66" />
-      <rect x="76" y="98" width="4" height="66" />
-      <rect x="110" y="98" width="4" height="66" />
-      <rect x="134" y="98" width="4" height="66" />
-    </g>
-    <rect x="90" y="106" width="20" height="58" rx="2" fill="#0d1626" />
-    <rect x="96" y="112" width="8" height="52" rx="2" fill="#16304d" />
-    <rect x="34" y="164" width="132" height="9" rx="2" fill="#d8e6f1" />
-    <rect x="26" y="173" width="148" height="9" rx="2" fill="#b3cde1" />
-    <g stroke="url(#kaGold)" stroke-width="2" opacity="0.9">
-      <line x1="100" y1="44" x2="100" y2="62" />
-    </g>
-    <circle cx="100" cy="42" r="3.5" fill="url(#kaGold)" />
+  <rect width="200" height="200" fill="#f7f1e3" />
+  <g fill="none" stroke="#2b2620" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 66L100 26l74 40z" />
+    <path d="M44 62L100 32l56 30" opacity=".5" />
+    <path d="M30 66h140v8H30z" />
+    <path d="M34 74v6h132v-6" opacity=".7" />
+    <path d="M40 80v78M62 80v78M84 80v78M116 80v78M138 80v78M160 80v78" />
+    <path d="M40 88h6M40 98h6M40 108h6M62 88h6M62 98h6M62 108h6M84 88h6M84 98h6M84 108h6M116 88h6M116 98h6M116 108h6M138 88h6M138 98h6M138 108h6M160 88h6M160 98h6M160 108h6" opacity=".35" />
+    <path d="M32 158h136M26 165h148M20 172h160M14 179h172" />
+    <path d="M92 110h16v48H92z" opacity=".45" />
+    <path d="M60 40l12 8M140 40l-12 8" opacity=".4" />
+  </g>
+  <g stroke="#9a3b2c" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <circle cx="100" cy="52" r="3" />
   </g>
 </svg>
